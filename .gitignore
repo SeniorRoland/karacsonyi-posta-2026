@@ -1,0 +1,6 @@
+node_modules/
+/karacsonyi-szanko.html
+/dist/
+/.claude/
+.env*
+*.log
