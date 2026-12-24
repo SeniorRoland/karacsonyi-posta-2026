@@ -17,6 +17,22 @@ import * as T from './track.js';
 import { clamp, lerp, damp, smooth, TAU } from './util.js';
 
 const $ = q => document.querySelector(q), show = (q, v) => $(q).classList.toggle('hide', !v);
+// Telepítés: csak a webes változatban (ahol van manifest); Androidon a böngésző ablaka jön, iPhone-on útmutató
+let askInstall = null; const hasApp = !!document.querySelector('link[rel=manifest]');
+if (hasApp) {
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; const b = document.querySelector('#inst'); if (b) b.hidden = false; });
+  addEventListener('appinstalled', () => { askInstall = null; document.querySelector('#inst').hidden = true; });
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mód nem elérhető:', e.message));
+}
+function installable() {
+  const b = document.querySelector('#inst'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = navigator.standalone || matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;
+  if (hasApp && !installed && (ios || askInstall)) b.hidden = false;
+  b.onclick = async () => {
+    if (askInstall) { const p = askInstall; askInstall = null; b.hidden = true; await p.prompt(); return; }
+    document.querySelector('#menu .lead').textContent = 'Koppints a böngésző Megosztás gombjára, majd válaszd a „Főképernyőhöz adás” lehetőséget. A játék ezután saját ikonról, teljes képernyőn indul.';
+  };
+}
 // megvárja, míg a képernyő tényleg frissül (háttérben lévő fülön sem akad el)
 const paint = () => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -85,7 +101,7 @@ class Game {
     if (k === 'KeyP' || k === 'Escape') this.pause(true); if (k === 'Space') this.throwBall(); if (k === 'KeyF') this.whip(); if (k === 'KeyE') this.deliver(); if (k === 'KeyC') this.camMode = (this.camMode + 1) % 3;
   }
   ui() {
-    $('#go').onclick = () => this.begin(); $('#fs').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }; $('#resume').onclick = () => this.pause(false); $('#restart').onclick = $('#again').onclick = () => { show('#pause', false); show('#end', false); this.begin(); }; $('#retry').onclick = () => { show('#dead', false); this.reset(this.check); this.state = 'play'; this.hudOn(true); };
+    $('#go').onclick = () => this.begin(); installable(); $('#fs').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }; $('#resume').onclick = () => this.pause(false); $('#restart').onclick = $('#again').onclick = () => { show('#pause', false); show('#end', false); this.begin(); }; $('#retry').onclick = () => { show('#dead', false); this.reset(this.check); this.state = 'play'; this.hudOn(true); };
     $('#q').onclick = () => { this.quality((this.q + 2) % 3); };
     $('#wine').onclick = () => { if ($('#wine').disabled) return; $('#wine').disabled = true; this.p.wa = 100; this.warmGlow = 1; this.stat.wine++; this.audio.sip(); $('#rest p').textContent = 'A forró bor átjárja a kezed-lábad. Fahéj, szegfűszeg, narancshéj…'; }; $('#cake').onclick = () => { if ($('#cake').disabled) return; $('#cake').disabled = true; this.p.hp = Math.min(100, this.p.hp + 60); this.p.st = 100; this.stat.cake++; this.audio.chime(); $('#rest p').textContent = 'Mézes, diós, még langyos. Az egyik fele a lovaké. Közben megfoltozták a szánt is.'; };
     $('#on').onclick = () => { show('#rest', false); this.state = 'play'; this.hudOn(true); this.p.v = 3; this.toast('Jó utat!', 'Isten vezéreljen, postás!'); };
