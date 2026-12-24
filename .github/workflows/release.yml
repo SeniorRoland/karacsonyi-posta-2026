@@ -36,11 +36,7 @@ jobs:
       - name: Építés
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: |
-          npm run build
-          mkdir dist
-          cp karacsonyi-szanko.html dist/index.html
-          cp thumb.jpg dist/
+        run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

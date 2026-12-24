@@ -15,7 +15,14 @@ Forrás: `src/track.js` útvonal, falvak, farkasok és pihenők helye · `src/wo
 
 Telefonon: a bal hüvelykujj kormányoz (oldalra), gyorsít és vágtázik (fel), fékez (le); jobb oldalon a levél, a hógolyó és az ostor gombja.
 
-Saját tárhelyre: `SITE_URL=https://pelda.hu/szanko/ npm run build` (PowerShellben: `$env:SITE_URL='https://pelda.hu/szanko/'; npm run build`), majd töltsd fel a HTML-t és mellé a `thumb.jpg` fájlt. A megosztási előnézethez teljes webcím kell, ezért szükséges a `SITE_URL`. Az ikon a HTML-be van ágyazva, forrása: `assets/icon.svg`.
+Saját tárhelyre: `SITE_URL=https://pelda.hu/szanko/ npm run build` (PowerShellben: `$env:SITE_URL='https://pelda.hu/szanko/'; npm run build`), majd töltsd fel a `dist/` mappa tartalmát. A megosztási előnézethez teljes webcím kell, ezért szükséges a `SITE_URL`. Az ikon a HTML-be van ágyazva, forrása: `assets/icon.svg`.
+
+## Telepítés telefonra
+
+- Android (Chrome): a menüben a **Telepítés** gomb, vagy a böngésző menüjében az „Alkalmazás telepítése”.
+- iPhone, iPad: Megosztás, majd „Főképernyőhöz adás”.
+
+A telepített játék teljes képernyőn, saját ikonról indul, az első betöltés után internet nélkül is. Az építés a `dist/` mappába teszi a telepíthető változatot (`manifest.webmanifest`, `sw.js`, ikonok).
 
 ## Ágak és kiadás
 
